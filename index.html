@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090d1b">
+<title>SORON GAMES — Play Free</title>
+<style>
+:root{--bg:#090d1b;--panel:#121a2e;--line:#263653;--blue:#38bdf8;--purple:#8b5cf6;--muted:#a6b4ca}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#1b3260 0,transparent 55%),var(--bg);color:#f8fafc;font-family:system-ui,-apple-system,Segoe UI,sans-serif;min-height:100vh}
+header{padding:24px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid #ffffff12}
+.logo{font-size:22px;font-weight:950;letter-spacing:2px}.logo span{color:var(--blue)}
+.tag{font-size:12px;color:#c4d4eb;border:1px solid var(--line);padding:7px 11px;border-radius:30px}
+main{max-width:1050px;margin:auto;padding:55px 20px 70px}
+.hero{text-align:center;margin-bottom:42px}.eyebrow{color:var(--blue);font-weight:800;letter-spacing:3px;font-size:12px}
+h1{font-size:clamp(38px,8vw,70px);line-height:1.04;margin:13px 0;background:linear-gradient(90deg,#fff,#7dd3fc,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--muted);font-size:16px}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:17px}
+.card{background:linear-gradient(145deg,#17233b,#101729);border:1px solid var(--line);border-radius:18px;padding:22px;box-shadow:0 14px 35px #0003}
+.icon{font-size:36px}.card h2{margin:12px 0 5px}.card p{color:var(--muted);min-height:42px;font-size:14px}
+button{border:0;border-radius:11px;background:linear-gradient(90deg,#0284c7,#6366f1);color:white;font-weight:800;padding:12px 17px;cursor:pointer;font-size:14px}
+button:hover{filter:brightness(1.13)}button:focus-visible{outline:3px solid white;outline-offset:3px}
+.card button{width:100%;margin-top:8px}
+#playArea{display:none;margin-top:25px}.gamebox{background:#10182b;border:1px solid var(--line);border-radius:18px;padding:22px}
+.gamehead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.gamehead h2{margin:0}.back{background:#293750}
+.statrow{display:flex;gap:10px;margin:18px 0}.stat{background:#1b2942;padding:10px 15px;border-radius:10px;flex:1;text-align:center;color:var(--muted)}.stat b{display:block;color:white;font-size:23px}
+.arena{height:260px;border-radius:14px;background:radial-gradient(circle,#1c3152,#0a1020);position:relative;overflow:hidden;margin-top:15px;display:flex;align-items:center;justify-content:center;text-align:center;padding:15px}
+.target{position:absolute;width:55px;height:55px;border-radius:50%;padding:0;background:linear-gradient(135deg,#fb7185,#f97316);border:3px solid white;box-shadow:0 0 25px #fb7185}
+.bigbtn{font-size:18px;padding:16px 26px}.muted{color:var(--muted)}.guessrow{display:flex;gap:9px;max-width:360px;margin:18px auto}
+input{min-width:0;flex:1;border:1px solid var(--line);background:#0b1222;color:white;border-radius:10px;padding:12px;font-size:16px}
+.board{display:grid;grid-template-columns:repeat(3, minmax(65px,95px));gap:8px;justify-content:center;margin:22px auto}
+.cell{height:85px;background:#1b2942;border:1px solid #344866;border-radius:12px;font-size:34px;color:white}
+.note{text-align:center;min-height:25px;color:#bae6fd;margin:12px 0}
+footer{text-align:center;color:#73839c;font-size:12px;padding:20px;border-top:1px solid #ffffff12}
+@media(max-width:520px){main{padding-top:38px}.arena{height:235px}.cell{height:75px}}
+</style>
+</head>
+<body>
+<header><div class="logo">SORON <span>GAMES</span></div><div class="tag">FREE TO PLAY · NO LOGIN</div></header>
+<main>
+<section class="hero"><div class="eyebrow">WELCOME TO THE ARENA</div><h1>PLAY. HAVE FUN.<br>BEAT YOUR BEST.</h1><p>Quick games. Big challenges. Play right here on your phone or computer.</p></section>
+<section class="games" id="gameCards">
+ <article class="card"><div class="icon">🎯</div><h2>Tap Challenge</h2><p>Hit the target as many times as you can in 30 seconds.</p><button onclick="openGame('tap')">PLAY NOW</button></article>
+ <article class="card"><div class="icon">🔢</div><h2>Guess the Number</h2><p>Can you find the secret number between 1 and 100?</p><button onclick="openGame('guess')">PLAY NOW</button></article>
+ <article class="card"><div class="icon">⭕</div><h2>Tic-Tac-Toe</h2><p>Challenge a friend on the same device. Get three in a row.</p><button onclick="openGame('ttt')">PLAY NOW</button></article>
+</section>
+<section id="playArea"><div class="gamebox">
+ <div class="gamehead"><h2 id="gameTitle">Game</h2><button class="back" onclick="goHome()">← All games</button></div>
+ <div id="gameContent"></div>
+</div></section>
+</main>
+<footer>© <span id="year"></span> SORON GAMES · Made for fun</footer>
+<script>
+document.getElementById('year').textContent=new Date().getFullYear();
+let activeTimer=null, tapScore=0, tapTime=30, secret=0, tries=0, cells=Array(9).fill(''), turn='X', finished=false;
+function stopTimer(){if(activeTimer){clearInterval(activeTimer);activeTimer=null}}
+function openGame(which){
+ stopTimer();document.getElementById('gameCards').style.display='none';document.getElementById('playArea').style.display='block';
+ const title=document.getElementById('gameTitle'), c=document.getElementById('gameContent');
+ if(which==='tap'){title.textContent='🎯 Tap Challenge';renderTap(c)}
+ if(which==='guess'){title.textContent='🔢 Guess the Number';renderGuess(c)}
+ if(which==='ttt'){title.textContent='⭕ Tic-Tac-Toe';renderTTT(c)}
+ document.getElementById('playArea').scrollIntoView({behavior:'smooth',block:'start'});
+}
+function goHome(){stopTimer();document.getElementById('playArea').style.display='none';document.getElementById('gameCards').style.display='grid'}
+function renderTap(c){
+ tapScore=0;tapTime=30;
+ c.innerHTML=`<div class="statrow"><div class="stat">SCORE<b id="ts">0</b></div><div class="stat">TIME<b id="tt">30</b></div></div><div class="arena" id="tapArena"><div id="tapIntro"><p>Tap the moving target before time runs out!</p><button class="bigbtn" onclick="startTap()">START GAME</button></div><button class="target" id="tapTarget" aria-label="Tap target" style="display:none"></button><div id="tapEnd" style="display:none"><h2>⏱ Time's up!</h2><p id="tapFinal"></p><button onclick="startTap()">PLAY AGAIN</button></div></div>`;
+}
+function moveTarget(){let a=document.getElementById('tapArena'),t=document.getElementById('tapTarget');if(!a||!t)return;t.style.left=Math.random()*(a.clientWidth-60)+'px';t.style.top=Math.random()*(a.clientHeight-60)+'px'}
+function startTap(){
+ stopTimer();tapScore=0;tapTime=30;document.getElementById('ts').textContent='0';document.getElementById('tt').textContent='30';document.getElementById('tapIntro').style.display='none';document.getElementById('tapEnd').style.display='none';document.getElementById('tapTarget').style.display='block';moveTarget();
+ document.getElementById('tapTarget').onclick=()=>{tapScore++;document.getElementById('ts').textContent=tapScore;moveTarget()};
+ activeTimer=setInterval(()=>{tapTime--;let el=document.getElementById('tt');if(el)el.textContent=tapTime;if(tapTime<=0){stopTimer();document.getElementById('tapTarget').style.display='none';document.getElementById('tapEnd').style.display='block';document.getElementById('tapFinal').textContent='You scored '+tapScore+' points!'}},1000);
+}
+function renderGuess(c){
+ secret=Math.floor(Math.random()*100)+1;tries=0;
+ c.innerHTML=`<p class="muted" style="text-align:center">I'm thinking of a number from 1 to 100.</p><div class="guessrow"><input id="guessInput" type="number" min="1" max="100" placeholder="Your guess" aria-label="Your guess"><button onclick="makeGuess()">GUESS</button></div><div class="note" id="guessNote">Enter a number to begin.</div><p class="muted" style="text-align:center" id="tries">Attempts: 0</p><div style="text-align:center"><button class="back" onclick="openGame('guess')">NEW NUMBER</button></div>`;
+ document.getElementById('guessInput').addEventListener('keydown',e=>{if(e.key==='Enter')makeGuess()});
+}
+function makeGuess(){
+ let input=document.getElementById('guessInput'),n=Number(input.value),note=document.getElementById('guessNote');
+ if(!Number.isInteger(n)||n<1||n>100){note.textContent='Please enter a whole number from 1 to 100.';return}
+ tries++;document.getElementById('tries').textContent='Attempts: '+tries;
+ if(n===secret){note.textContent='🎉 Correct! You got it in '+tries+' tries!';input.disabled=true}
+ else note.textContent=n<secret?'⬆️ Too low! Try a higher number.':'⬇️ Too high! Try a lower number.';
+ input.value='';input.focus();
+}
+function renderTTT(c){
+ cells=Array(9).fill('');turn='X';finished=false;
+ c.innerHTML=`<p class="note" id="tttNote">Player X's turn</p><div class="board" id="board">${cells.map((_,i)=>`<button class="cell" onclick="playCell(${i})" aria-label="Cell ${i+1}"></button>`).join('')}</div><div style="text-align:center"><button class="back" onclick="renderTTT(document.getElementById('gameContent'))">RESTART</button></div>`;
+}
+function playCell(i){
+ if(finished||cells[i])return;cells[i]=turn;let btn=document.querySelectorAll('.cell')[i];btn.textContent=turn;
+ const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+ if(wins.some(w=>w.every(k=>cells[k]===turn))){document.getElementById('tttNote').textContent='🏆 Player '+turn+' wins!';finished=true;return}
+ if(cells.every(Boolean)){document.getElementById('tttNote').textContent="It's a draw!";finished=true;return}
+ turn=turn==='X'?'O':'X';document.getElementById('tttNote').textContent="Player "+turn+"'s turn";
+}
+</script>
+</body></html>
